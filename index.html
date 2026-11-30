@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ROCCO STORE - Lector</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f2f4f7;
+      color: #202938;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      max-width: 520px;
+      margin: auto;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 5px 22px #00000012;
+    }
+    header {
+      background: #172b4d;
+      color: white;
+      padding: 25px;
+    }
+    .brand {
+      color: #f5c542;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    h1 { margin: 12px 0 5px; }
+    .subtitle { color: #d9e1ed; font-size: 14px; }
+    main { padding: 22px; }
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #172b4d;
+      color: white;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .5; }
+    .stop { background: #9b3434; }
+    .result {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      background: #e8f5ec;
+      border-radius: 10px;
+    }
+    .code {
+      font-size: 23px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+      margin: 12px 0;
+    }
+    #message {
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 8px;
+      background: #f0f2f5;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .manual {
+      margin-top: 24px;
+      border-top: 1px solid #ddd;
+      padding-top: 18px;
+    }
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ccd3dd;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .footer {
+      text-align: center;
+      color: #87909d;
+      font-size: 11px;
+      padding: 0 15px 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">ROCCO STORE</div>
+      <h1>Lector de códigos</h1>
+      <div class="subtitle">Escanea productos con tu teléfono</div>
+    </header>
+
+    <main>
+      <div id="reader"></div>
+
+      <button id="start">📷 ACTIVAR CÁMARA</button>
+      <button id="stop" class="stop" disabled>DETENER LECTOR</button>
+
+      <div id="message">
+        Pulsa Activar cámara para comenzar.
+      </div>
+
+      <section id="result" class="result">
+        <strong>¡Código leído correctamente!</strong>
+        <div id="code" class="code"></div>
+        <button id="consult">CONSULTAR EN ROCCO STORE</button>
+        <button id="copy">COPIAR CÓDIGO</button>
+        <button id="again">ESCANEAR OTRO PRODUCTO</button>
+      </section>
+
+      <section class="manual">
+        <strong>También puedes introducir el código manualmente</strong>
+        <p>
+          <input id="manualCode" placeholder="Código de barras">
+        </p>
+        <button id="manualSearch">UTILIZAR ESTE CÓDIGO</button>
+      </section>
+    </main>
+
+    <div class="footer">
+      ROCCO STORE · LECTOR DE INVENTARIO
+    </div>
+  </div>
+
+<script>
+  // CONFIGURAR CON LA DIRECCIÓN DE LA APLICACIÓN PRIVADA
+  const APP_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+
+  let scanner = null;
+  let running = false;
+  let scannedCode = '';
+
+  const message = document.getElementById('message');
+  const result = document.getElementById('result');
+
+  function showCode(code) {
+    scannedCode = String(code).trim();
+    if (!scannedCode) return;
+
+    document.getElementById('code').textContent = scannedCode;
+    result.style.display = 'block';
+    message.textContent = 'Código capturado. Ya puedes consultarlo en ROCCO STORE.';
+
+    stopScanner();
+  }
+
+  async function startScanner() {
+    try {
+      if (typeof Html5Qrcode === 'undefined') {
+        throw new Error('No se pudo cargar la biblioteca del lector. Comprueba internet.');
+      }
+
+      scanner = new Html5Qrcode('reader');
+
+      await scanner.start(
+        { facingMode: 'environment' },
+        {
+          fps: 10,
+          qrbox: { width: 260, height: 130 },
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.UPC_E,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39,
+            Html5QrcodeSupportedFormats.ITF,
+            Html5QrcodeSupportedFormats.QR_CODE
+          ]
+        },
+        text => showCode(text),
+        () => {}
+      );
+
+      running = true;
+      document.getElementById('start').disabled = true;
+      document.getElementById('stop').disabled = false;
+      message.textContent = 'Cámara activa. Apunta al código de barras.';
+
+    } catch (error) {
+      message.textContent = 'No se pudo activar la cámara: ' + error.message;
+    }
+  }
+
+  async function stopScanner() {
+    if (!scanner || !running) return;
+
+    try {
+      await scanner.stop();
+      scanner.clear();
+    } catch (error) {
+      console.log(error);
+    }
+
+    scanner = null;
+    running = false;
+    document.getElementById('start').disabled = false;
+    document.getElementById('stop').disabled = true;
+  }
+
+  function consultProduct() {
+    if (!scannedCode) return;
+
+    if (APP_URL.startsWith('PEGA_AQUI')) {
+      message.textContent = 'Todavía falta configurar la dirección privada de ROCCO STORE.';
+      return;
+    }
+
+    const url = APP_URL +
+      '?page=consulta&barcode=' + encodeURIComponent(scannedCode);
+
+    window.location.href = url;
+  }
+
+  document.getElementById('start').addEventListener('click', startScanner);
+  document.getElementById('stop').addEventListener('click', stopScanner);
+
+  document.getElementById('consult').addEventListener('click', consultProduct);
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(scannedCode);
+      message.textContent = 'Código copiado correctamente.';
+    } catch (error) {
+      message.textContent = 'No se pudo copiar. Puedes seleccionar el código manualmente.';
+    }
+  });
+
+  document.getElementById('again').addEventListener('click', () => {
+    result.style.display = 'none';
+    scannedCode = '';
+    startScanner();
+  });
+
+  document.getElementById('manualSearch').addEventListener('click', () => {
+    showCode(document.getElementById('manualCode').value);
+  });
+</script>
+</body>
+</html>
