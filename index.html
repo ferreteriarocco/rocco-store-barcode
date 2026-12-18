@@ -214,18 +214,30 @@ const APP_URL = 'https://script.google.com/macros/s/AKfycbzqG5tc8cylw4YTnkl4YAFm
   }
 
   function consultProduct() {
-    if (!scannedCode) return;
+  if (!scannedCode) return;
 
-    if (APP_URL.startsWith('PEGA_AQUI')) {
-      message.textContent = 'Todavía falta configurar la dirección privada de ROCCO STORE.';
-      return;
-    }
+  const destination =
+    new URLSearchParams(window.location.search).get('destino');
 
-    const url = APP_URL +
-      '?page=consulta&barcode=' + encodeURIComponent(scannedCode);
+  if (destination === 'ventas' && window.opener && !window.opener.closed) {
+    window.opener.postMessage(
+      {
+        type: 'ROCCO_BARCODE_SCANNED',
+        barcode: scannedCode
+      },
+      '*'
+    );
 
-    window.location.href = url;
+    message.textContent =
+      'Código enviado a Ventas. Regresa a la pestaña de ROCCO STORE.';
+    return;
   }
+
+  const url = APP_URL +
+    '?page=consulta&barcode=' + encodeURIComponent(scannedCode);
+
+  window.location.href = url;
+}
 
   document.getElementById('start').addEventListener('click', startScanner);
   document.getElementById('stop').addEventListener('click', stopScanner);
