@@ -244,10 +244,14 @@ const APP_URL = 'https://script.google.com/macros/s/AKfycbzqG5tc8cylw4YTnkl4YAFm
     return;
   }
 
-  const url = APP_URL +
-    '?page=consulta&barcode=' + encodeURIComponent(scannedCode);
+ const fallbackPage =
+  destination === 'entradas' ? 'entradas' : 'consulta';
 
-  window.location.href = url;
+const url = APP_URL +
+  '?page=' + fallbackPage +
+  '&barcode=' + encodeURIComponent(scannedCode);
+
+window.location.href = url;
 }
 
   document.getElementById('start').addEventListener('click', startScanner);
