@@ -234,9 +234,11 @@ const APP_URL = 'https://script.google.com/macros/s/AKfycbzqG5tc8cylw4YTnkl4YAFm
     );
 
     message.textContent =
-      destination === 'compras'
-        ? 'Código enviado a Compras. Regresa a la pestaña de ROCCO STORE.'
-        : 'Código enviado a Ventas. Regresa a la pestaña de ROCCO STORE.';
+  destination === 'compras'
+    ? 'Código enviado a Compras. Regresa a la pestaña de ROCCO STORE.'
+    : destination === 'entradas'
+      ? 'Código enviado a Entradas. Regresa a la pestaña de ROCCO STORE.'
+      : 'Código enviado a Ventas. Regresa a la pestaña de ROCCO STORE.';
     return;
   }
 
