@@ -220,7 +220,9 @@ const APP_URL = 'https://script.google.com/macros/s/AKfycbzqG5tc8cylw4YTnkl4YAFm
     new URLSearchParams(window.location.search).get('destino');
 
   if (
-    (destination === 'ventas' || destination === 'compras') &&
+    (destination === 'ventas' ||
+ destination === 'compras' ||
+ destination === 'entradas') &&&
     window.opener &&
     !window.opener.closed
   ) {
