@@ -245,31 +245,6 @@ const APP_URL = 'https://script.google.com/macros/s/AKfycbzqG5tc8cylw4YTnkl4YAFm
 
   window.location.href = url;
 }
-  
-    message.textContent =
-      'Código enviado a Ventas. Regresa a la pestaña de ROCCO STORE.';
-    return;
-  }
-
-  const url = APP_URL +
-    '?page=consulta&barcode=' + encodeURIComponent(scannedCode);
-
-  window.location.href = url;
-}
-
-  document.getElementById('start').addEventListener('click', startScanner);
-  document.getElementById('stop').addEventListener('click', stopScanner);
-
-  document.getElementById('consult').addEventListener('click', consultProduct);
-
-  document.getElementById('copy').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(scannedCode);
-      message.textContent = 'Código copiado correctamente.';
-    } catch (error) {
-      message.textContent = 'No se pudo copiar. Puedes seleccionar el código manualmente.';
-    }
-  });
 
   document.getElementById('again').addEventListener('click', () => {
     result.style.display = 'none';
